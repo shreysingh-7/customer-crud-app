@@ -1,143 +1,382 @@
-<main class="app-shell">
-  <section class="topbar">
-    <div>
-      <p class="eyebrow">Spring Boot + Angular</p>
-      <h1>Customer Manager</h1>
-    </div>
-    <button class="primary-button" type="button" (click)="startCreate()">+ New customer</button>
-  </section>
+<!-- ============================================================== -->
+<!-- MAIN SHELL                                                      -->
+<!-- ============================================================== -->
+<div class="min-h-screen bg-background text-foreground font-sans transition-colors duration-300">
 
-  <section class="message error" *ngIf="errorMessage">{{ errorMessage }}</section>
-  <section class="message success" *ngIf="successMessage">{{ successMessage }}</section>
-
-  <section class="workspace">
-    <div class="table-panel">
-      <div class="panel-header">
+  <!-- ============================================================ -->
+  <!-- TOP BAR                                                       -->
+  <!-- ============================================================ -->
+  <header class="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <!-- Logo icon -->
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
         <div>
-          <h2>Customers</h2>
-          <p>{{ customers.length }} record{{ customers.length === 1 ? '' : 's' }}</p>
+          <h1 class="text-base font-semibold leading-tight tracking-tight">Customer Manager</h1>
+          <p class="text-xs text-muted-foreground">Spring Boot + Angular</p>
         </div>
-        <input
-          class="search"
-          type="search"
-          placeholder="Search name, email, or city"
-          [value]="searchText"
-          (input)="search($any($event.target).value)"
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Theme toggle -->
+        <button
+          type="button"
+          (click)="toggleTheme()"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-input bg-background text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          id="theme-toggle"
         >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg *ngIf="isDark" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg *ngIf="!isDark" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <!-- New customer button -->
+        <button
+          type="button"
+          (click)="startCreate()"
+          id="new-customer-btn"
+          class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow transition-all hover:bg-primary/90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          New Customer
+        </button>
       </div>
-
-      <div class="loading" *ngIf="loading">Loading customers...</div>
-
-      <div class="empty-state" *ngIf="!loading && customers.length === 0">
-        No customers found.
-      </div>
-
-      <table *ngIf="!loading && customers.length > 0">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>City</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            *ngFor="let customer of customers"
-            [class.selected]="selectedCustomer?.id === customer.id"
-            (click)="view(customer)"
-          >
-            <td>
-              <strong>{{ customer.firstName }} {{ customer.lastName }}</strong>
-            </td>
-            <td>{{ customer.email }}</td>
-            <td>{{ customer.phone }}</td>
-            <td>{{ customer.city }}</td>
-            <td>
-              <span class="status" [class.inactive]="customer.status === 'INACTIVE'">
-                {{ customer.status }}
-              </span>
-            </td>
-            <td class="actions" (click)="$event.stopPropagation()">
-              <button type="button" (click)="startEdit(customer)">Edit</button>
-              <button class="danger" type="button" (click)="remove(customer)">Delete</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
     </div>
+  </header>
 
-    <aside class="side-panel">
-      <form [formGroup]="form" (ngSubmit)="save()" class="form-card">
-        <div class="panel-header">
+  <!-- ============================================================ -->
+  <!-- CONTENT                                                       -->
+  <!-- ============================================================ -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 animate-fade-in">
+
+    <!-- ========================================================== -->
+    <!-- WORKSPACE: TABLE + SIDE PANEL                               -->
+    <!-- ========================================================== -->
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+
+      <!-- ======================================================== -->
+      <!-- TABLE CARD                                                -->
+      <!-- ======================================================== -->
+      <div class="flex-1 min-w-0 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
+        <!-- Card header -->
+        <div class="flex flex-col gap-3 border-b border-border px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2>{{ formTitle }}</h2>
-            <p>Required fields are marked by validation.</p>
+            <h2 class="text-lg font-semibold tracking-tight">Customers</h2>
+            <p class="text-sm text-muted-foreground">{{ customers.length }} record{{ customers.length === 1 ? '' : 's' }} found</p>
+          </div>
+          <!-- Search -->
+          <div class="relative w-full sm:max-w-xs">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              id="customer-search"
+              type="search"
+              placeholder="Search name, email, or city…"
+              [value]="searchText"
+              (input)="search($any($event.target).value)"
+              class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 pl-9 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
           </div>
         </div>
 
-        <label>
-          First name
-          <input type="text" formControlName="firstName">
-        </label>
+        <!-- Loading skeletons -->
+        <div *ngIf="loading" class="space-y-3 p-6">
+          <div *ngFor="let i of [1,2,3,4,5]" class="flex items-center gap-4">
+            <div class="h-4 w-28 animate-pulse rounded bg-muted"></div>
+            <div class="h-4 w-40 animate-pulse rounded bg-muted"></div>
+            <div class="h-4 w-24 animate-pulse rounded bg-muted"></div>
+            <div class="h-4 w-20 animate-pulse rounded bg-muted"></div>
+          </div>
+        </div>
 
-        <label>
-          Last name
-          <input type="text" formControlName="lastName">
-        </label>
+        <!-- Empty state -->
+        <div *ngIf="!loading && customers.length === 0" class="flex flex-col items-center justify-center gap-3 py-16 text-center">
+          <div class="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="11" y2="11"/></svg>
+          </div>
+          <div>
+            <p class="font-medium">No customers found</p>
+            <p class="text-sm text-muted-foreground">Get started by adding your first customer.</p>
+          </div>
+        </div>
 
-        <label>
-          Email
-          <input type="email" formControlName="email">
-        </label>
+        <!-- Data table -->
+        <div *ngIf="!loading && customers.length > 0" class="overflow-x-auto">
+          <table class="w-full caption-bottom text-sm">
+            <thead class="[&_tr]:border-b">
+              <tr class="border-b border-border transition-colors">
+                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
+                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground hidden md:table-cell">Email</th>
+                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground hidden lg:table-cell">Phone</th>
+                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground hidden sm:table-cell">City</th>
+                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground">Status</th>
+                <th class="h-10 px-4 text-right align-middle font-medium text-muted-foreground w-[100px]"></th>
+              </tr>
+            </thead>
+            <tbody class="[&_tr:last-child]:border-0">
+              <tr
+                *ngFor="let customer of customers; let i = index"
+                [class]="'border-b border-border transition-colors hover:bg-muted/50 cursor-pointer ' + (selectedCustomer?.id === customer.id ? 'bg-muted/50' : '')"
+                (click)="view(customer)"
+                [style.animation-delay]="(i * 30) + 'ms'"
+                class="animate-fade-in"
+              >
+                <td class="p-4 align-middle">
+                  <div class="flex items-center gap-3">
+                    <!-- Avatar circle -->
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                      {{ customer.firstName.charAt(0) }}{{ customer.lastName.charAt(0) }}
+                    </div>
+                    <div>
+                      <p class="font-medium leading-none">{{ customer.firstName }} {{ customer.lastName }}</p>
+                      <p class="mt-1 text-xs text-muted-foreground md:hidden">{{ customer.email }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="p-4 align-middle hidden md:table-cell text-muted-foreground">{{ customer.email }}</td>
+                <td class="p-4 align-middle hidden lg:table-cell text-muted-foreground">{{ customer.phone }}</td>
+                <td class="p-4 align-middle hidden sm:table-cell text-muted-foreground">{{ customer.city }}</td>
+                <td class="p-4 align-middle">
+                  <span
+                    [class]="customer.status === 'ACTIVE'
+                      ? 'inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-500'
+                      : 'inline-flex items-center rounded-full border border-red-500/20 bg-red-500/10 px-2.5 py-0.5 text-xs font-semibold text-red-400'"
+                  >
+                    <span [class]="customer.status === 'ACTIVE' ? 'mr-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500' : 'mr-1.5 h-1.5 w-1.5 rounded-full bg-red-400'"></span>
+                    {{ customer.status === 'ACTIVE' ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="p-4 align-middle text-right" (click)="$event.stopPropagation()">
+                  <div class="flex items-center justify-end gap-1">
+                    <button
+                      type="button"
+                      (click)="startEdit(customer)"
+                      class="inline-flex h-8 w-8 items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      title="Edit"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                    </button>
+                    <button
+                      type="button"
+                      (click)="remove(customer)"
+                      class="inline-flex h-8 w-8 items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      title="Delete"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-        <label>
-          Phone
-          <input type="tel" formControlName="phone">
-        </label>
+      <!-- ======================================================== -->
+      <!-- SIDE PANEL                                                -->
+      <!-- ======================================================== -->
+      <div class="w-full space-y-4 lg:w-[380px] lg:shrink-0 animate-slide-in-right">
 
-        <label>
-          City
-          <input type="text" formControlName="city">
-        </label>
+        <!-- Form card -->
+        <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm">
+          <div class="border-b border-border px-6 py-4">
+            <h2 class="text-lg font-semibold tracking-tight">{{ formTitle }}</h2>
+            <p class="text-sm text-muted-foreground">Fill in the details below.</p>
+          </div>
+          <form [formGroup]="form" (ngSubmit)="save()" class="px-6 py-4 space-y-4">
+            <!-- First name -->
+            <div class="space-y-2">
+              <label for="field-firstName" class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">First name</label>
+              <input
+                id="field-firstName"
+                type="text"
+                formControlName="firstName"
+                placeholder="e.g. John"
+                class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                [class.border-destructive]="form.get('firstName')?.invalid && form.get('firstName')?.touched"
+                [class.ring-destructive]="form.get('firstName')?.invalid && form.get('firstName')?.touched"
+              >
+              <p *ngIf="form.get('firstName')?.invalid && form.get('firstName')?.touched" class="text-xs text-destructive">First name is required.</p>
+            </div>
 
-        <label>
-          Status
-          <select formControlName="status">
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
-          </select>
-        </label>
+            <!-- Last name -->
+            <div class="space-y-2">
+              <label for="field-lastName" class="text-sm font-medium leading-none">Last name</label>
+              <input
+                id="field-lastName"
+                type="text"
+                formControlName="lastName"
+                placeholder="e.g. Doe"
+                class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                [class.border-destructive]="form.get('lastName')?.invalid && form.get('lastName')?.touched"
+              >
+              <p *ngIf="form.get('lastName')?.invalid && form.get('lastName')?.touched" class="text-xs text-destructive">Last name is required.</p>
+            </div>
 
-        <button class="primary-button full" type="submit">
-          {{ editingCustomer ? 'Save changes' : 'Create customer' }}
+            <!-- Email -->
+            <div class="space-y-2">
+              <label for="field-email" class="text-sm font-medium leading-none">Email</label>
+              <input
+                id="field-email"
+                type="email"
+                formControlName="email"
+                placeholder="john@example.com"
+                class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                [class.border-destructive]="form.get('email')?.invalid && form.get('email')?.touched"
+              >
+              <p *ngIf="form.get('email')?.invalid && form.get('email')?.touched" class="text-xs text-destructive">Valid email is required.</p>
+            </div>
+
+            <!-- Phone -->
+            <div class="space-y-2">
+              <label for="field-phone" class="text-sm font-medium leading-none">Phone</label>
+              <input
+                id="field-phone"
+                type="tel"
+                formControlName="phone"
+                placeholder="+1 (555) 123-4567"
+                class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                [class.border-destructive]="form.get('phone')?.invalid && form.get('phone')?.touched"
+              >
+              <p *ngIf="form.get('phone')?.invalid && form.get('phone')?.touched" class="text-xs text-destructive">Phone is required.</p>
+            </div>
+
+            <!-- City -->
+            <div class="space-y-2">
+              <label for="field-city" class="text-sm font-medium leading-none">City</label>
+              <input
+                id="field-city"
+                type="text"
+                formControlName="city"
+                placeholder="e.g. San Francisco"
+                class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                [class.border-destructive]="form.get('city')?.invalid && form.get('city')?.touched"
+              >
+              <p *ngIf="form.get('city')?.invalid && form.get('city')?.touched" class="text-xs text-destructive">City is required.</p>
+            </div>
+
+            <!-- Status -->
+            <div class="space-y-2">
+              <label for="field-status" class="text-sm font-medium leading-none">Status</label>
+              <select
+                id="field-status"
+                formControlName="status"
+                class="flex h-9 w-full appearance-none rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+
+            <!-- Submit -->
+            <button
+              id="save-customer-btn"
+              type="submit"
+              class="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow transition-all hover:bg-primary/90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
+              {{ editingCustomer ? 'Save changes' : 'Create customer' }}
+            </button>
+          </form>
+        </div>
+
+        <!-- Detail card -->
+        <div *ngIf="selectedCustomer" class="rounded-xl border border-border bg-card text-card-foreground shadow-sm animate-scale-in">
+          <div class="border-b border-border px-6 py-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Selected customer</p>
+            <h2 class="mt-1 text-lg font-semibold tracking-tight">{{ selectedCustomer.firstName }} {{ selectedCustomer.lastName }}</h2>
+          </div>
+          <div class="px-6 py-4">
+            <dl class="space-y-3">
+              <div>
+                <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Email</dt>
+                <dd class="mt-0.5 text-sm break-all">{{ selectedCustomer.email }}</dd>
+              </div>
+              <div class="border-t border-border pt-3">
+                <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Phone</dt>
+                <dd class="mt-0.5 text-sm">{{ selectedCustomer.phone }}</dd>
+              </div>
+              <div class="border-t border-border pt-3">
+                <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">City</dt>
+                <dd class="mt-0.5 text-sm">{{ selectedCustomer.city }}</dd>
+              </div>
+              <div class="border-t border-border pt-3">
+                <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Status</dt>
+                <dd class="mt-1">
+                  <span
+                    [class]="selectedCustomer.status === 'ACTIVE'
+                      ? 'inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-500'
+                      : 'inline-flex items-center rounded-full border border-red-500/20 bg-red-500/10 px-2.5 py-0.5 text-xs font-semibold text-red-400'"
+                  >
+                    <span [class]="selectedCustomer.status === 'ACTIVE' ? 'mr-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500' : 'mr-1.5 h-1.5 w-1.5 rounded-full bg-red-400'"></span>
+                    {{ selectedCustomer.status === 'ACTIVE' ? 'Active' : 'Inactive' }}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- DELETE CONFIRMATION DIALOG (Alert Dialog)                     -->
+  <!-- ============================================================ -->
+  <div *ngIf="deleteTarget" class="fixed inset-0 z-[100] flex items-center justify-center">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-background/80 backdrop-blur-sm" (click)="cancelDelete()"></div>
+    <!-- Dialog -->
+    <div class="relative z-[101] w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-lg animate-scale-in">
+      <h3 class="text-lg font-semibold tracking-tight">Are you sure?</h3>
+      <p class="mt-2 text-sm text-muted-foreground">
+        This will permanently delete <strong>{{ deleteTarget.firstName }} {{ deleteTarget.lastName }}</strong>. This action cannot be undone.
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button
+          type="button"
+          (click)="cancelDelete()"
+          class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        >
+          Cancel
         </button>
-      </form>
+        <button
+          type="button"
+          (click)="executeDelete()"
+          id="confirm-delete-btn"
+          class="inline-flex h-9 items-center justify-center rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground shadow transition-colors hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
 
-      <section class="detail-card" *ngIf="selectedCustomer">
-        <p class="eyebrow">Selected customer</p>
-        <h2>{{ selectedCustomer.firstName }} {{ selectedCustomer.lastName }}</h2>
-        <dl>
-          <div>
-            <dt>Email</dt>
-            <dd>{{ selectedCustomer.email }}</dd>
-          </div>
-          <div>
-            <dt>Phone</dt>
-            <dd>{{ selectedCustomer.phone }}</dd>
-          </div>
-          <div>
-            <dt>City</dt>
-            <dd>{{ selectedCustomer.city }}</dd>
-          </div>
-          <div>
-            <dt>Status</dt>
-            <dd>{{ selectedCustomer.status }}</dd>
-          </div>
-        </dl>
-      </section>
-    </aside>
-  </section>
-</main>
+  <!-- ============================================================ -->
+  <!-- TOAST NOTIFICATIONS                                           -->
+  <!-- ============================================================ -->
+  <div class="fixed bottom-4 right-4 z-[200] flex flex-col gap-2 pointer-events-none">
+    <div
+      *ngFor="let toast of toasts"
+      [class]="'pointer-events-auto flex w-80 items-start gap-3 rounded-lg border p-4 shadow-lg animate-slide-in-right ' +
+        (toast.type === 'success'
+          ? 'border-emerald-500/20 bg-card text-card-foreground'
+          : 'border-destructive/20 bg-card text-card-foreground')"
+    >
+      <!-- Icon -->
+      <div [class]="toast.type === 'success' ? 'text-emerald-500 mt-0.5' : 'text-destructive mt-0.5'">
+        <svg *ngIf="toast.type === 'success'" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+        <svg *ngIf="toast.type === 'error'" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+      </div>
+      <p class="flex-1 text-sm">{{ toast.message }}</p>
+      <button
+        type="button"
+        (click)="dismissToast(toast.id)"
+        class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+</div>

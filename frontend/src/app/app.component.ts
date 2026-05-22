@@ -19,6 +19,14 @@ export class AppComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
   loading = false;
+  isDark = true;
+
+  /** Alert-dialog state for delete confirmation */
+  deleteTarget: Customer | null = null;
+
+  /** Toast list */
+  toasts: { id: number; message: string; type: 'success' | 'error' }[] = [];
+  private toastId = 0;
 
   readonly form = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.maxLength(80)]],
@@ -35,7 +43,13 @@ export class AppComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.isDark = document.documentElement.classList.contains('dark');
     this.loadCustomers();
+  }
+
+  toggleTheme(): void {
+    this.isDark = !this.isDark;
+    document.documentElement.classList.toggle('dark', this.isDark);
   }
 
   loadCustomers(): void {
@@ -94,7 +108,7 @@ export class AppComponent implements OnInit {
 
     request.subscribe({
       next: (savedCustomer) => {
-        this.successMessage = this.editingCustomer ? 'Customer updated.' : 'Customer created.';
+        this.showToast(this.editingCustomer ? 'Customer updated successfully.' : 'Customer created successfully.', 'success');
         this.editingCustomer = savedCustomer;
         this.selectedCustomer = savedCustomer;
         this.form.reset(savedCustomer);
@@ -104,15 +118,26 @@ export class AppComponent implements OnInit {
     });
   }
 
-  remove(customer: Customer): void {
-    if (!customer.id || !confirm(`Delete ${customer.firstName} ${customer.lastName}?`)) {
-      return;
-    }
+  /** Opens the delete confirmation dialog */
+  confirmDelete(customer: Customer): void {
+    this.deleteTarget = customer;
+  }
 
+  /** Cancels the delete dialog */
+  cancelDelete(): void {
+    this.deleteTarget = null;
+  }
+
+  /** Executes the deletion after dialog confirmation */
+  executeDelete(): void {
+    const customer = this.deleteTarget;
+    if (!customer?.id) return;
+
+    this.deleteTarget = null;
     this.clearMessages();
     this.customerService.delete(customer.id).subscribe({
       next: () => {
-        this.successMessage = 'Customer deleted.';
+        this.showToast('Customer deleted.', 'success');
         if (this.selectedCustomer?.id === customer.id) {
           this.selectedCustomer = null;
         }
@@ -125,14 +150,30 @@ export class AppComponent implements OnInit {
     });
   }
 
+  /** Keep the old remove method as a passthrough */
+  remove(customer: Customer): void {
+    this.confirmDelete(customer);
+  }
+
   get formTitle(): string {
     return this.editingCustomer ? 'Edit customer' : 'New customer';
+  }
+
+  showToast(message: string, type: 'success' | 'error'): void {
+    const id = ++this.toastId;
+    this.toasts.push({ id, message, type });
+    setTimeout(() => this.dismissToast(id), 4000);
+  }
+
+  dismissToast(id: number): void {
+    this.toasts = this.toasts.filter(t => t.id !== id);
   }
 
   private handleError(error: unknown): void {
     this.loading = false;
     const apiError = error as { error?: { message?: string } };
-    this.errorMessage = apiError.error?.message || 'Something went wrong. Check that the backend is running.';
+    const message = apiError.error?.message || 'Something went wrong. Check that the backend is running.';
+    this.showToast(message, 'error');
   }
 
   private clearMessages(): void {
