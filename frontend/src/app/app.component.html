@@ -1,0 +1,143 @@
+<main class="app-shell">
+  <section class="topbar">
+    <div>
+      <p class="eyebrow">Spring Boot + Angular</p>
+      <h1>Customer Manager</h1>
+    </div>
+    <button class="primary-button" type="button" (click)="startCreate()">+ New customer</button>
+  </section>
+
+  <section class="message error" *ngIf="errorMessage">{{ errorMessage }}</section>
+  <section class="message success" *ngIf="successMessage">{{ successMessage }}</section>
+
+  <section class="workspace">
+    <div class="table-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Customers</h2>
+          <p>{{ customers.length }} record{{ customers.length === 1 ? '' : 's' }}</p>
+        </div>
+        <input
+          class="search"
+          type="search"
+          placeholder="Search name, email, or city"
+          [value]="searchText"
+          (input)="search($any($event.target).value)"
+        >
+      </div>
+
+      <div class="loading" *ngIf="loading">Loading customers...</div>
+
+      <div class="empty-state" *ngIf="!loading && customers.length === 0">
+        No customers found.
+      </div>
+
+      <table *ngIf="!loading && customers.length > 0">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>City</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let customer of customers"
+            [class.selected]="selectedCustomer?.id === customer.id"
+            (click)="view(customer)"
+          >
+            <td>
+              <strong>{{ customer.firstName }} {{ customer.lastName }}</strong>
+            </td>
+            <td>{{ customer.email }}</td>
+            <td>{{ customer.phone }}</td>
+            <td>{{ customer.city }}</td>
+            <td>
+              <span class="status" [class.inactive]="customer.status === 'INACTIVE'">
+                {{ customer.status }}
+              </span>
+            </td>
+            <td class="actions" (click)="$event.stopPropagation()">
+              <button type="button" (click)="startEdit(customer)">Edit</button>
+              <button class="danger" type="button" (click)="remove(customer)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="side-panel">
+      <form [formGroup]="form" (ngSubmit)="save()" class="form-card">
+        <div class="panel-header">
+          <div>
+            <h2>{{ formTitle }}</h2>
+            <p>Required fields are marked by validation.</p>
+          </div>
+        </div>
+
+        <label>
+          First name
+          <input type="text" formControlName="firstName">
+        </label>
+
+        <label>
+          Last name
+          <input type="text" formControlName="lastName">
+        </label>
+
+        <label>
+          Email
+          <input type="email" formControlName="email">
+        </label>
+
+        <label>
+          Phone
+          <input type="tel" formControlName="phone">
+        </label>
+
+        <label>
+          City
+          <input type="text" formControlName="city">
+        </label>
+
+        <label>
+          Status
+          <select formControlName="status">
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </label>
+
+        <button class="primary-button full" type="submit">
+          {{ editingCustomer ? 'Save changes' : 'Create customer' }}
+        </button>
+      </form>
+
+      <section class="detail-card" *ngIf="selectedCustomer">
+        <p class="eyebrow">Selected customer</p>
+        <h2>{{ selectedCustomer.firstName }} {{ selectedCustomer.lastName }}</h2>
+        <dl>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ selectedCustomer.email }}</dd>
+          </div>
+          <div>
+            <dt>Phone</dt>
+            <dd>{{ selectedCustomer.phone }}</dd>
+          </div>
+          <div>
+            <dt>City</dt>
+            <dd>{{ selectedCustomer.city }}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{{ selectedCustomer.status }}</dd>
+          </div>
+        </dl>
+      </section>
+    </aside>
+  </section>
+</main>
